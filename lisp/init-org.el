@@ -112,6 +112,12 @@
   (setq org-hide-leading-stars t)
   ;; 全局强制英文星期，杜绝中文编码问题
   (setq system-time-locale "C")
+  ;; 把 org-roam 笔记目录纳入 agenda，让笔记里的 TODO 出现在日程中。
+  ;; 注意：目录条目不递归，将来若在 roam/ 下建子目录放笔记，需把子目录也加进来
+  (setq org-agenda-files
+        (append (list (expand-file-name "todos.org" sea-org-directory)
+                      (expand-file-name "roam/" sea-org-directory))
+                org-agenda-files))
   ;; org 文件保存时不再询问编码，强制定为 UTF-8
   (defun sea/org-force-utf-8 ()
     (when (derived-mode-p 'org-mode)
@@ -428,7 +434,9 @@
   (org-download-image-dir "images")
   (org-download-heading-lvl nil)
   (org-download-timestamp "%Y%m%d-%H%M%S_")
-  (org-image-actual-width 600)
+  ;; 小图保持原始尺寸，大图只缩小到 600px 以内（org-image-max-width 只缩不放）
+  (org-image-actual-width t)
+  (org-image-max-width 600)
   (org-download-annotate-function 'ignore)
   :init
   (when (eq system-type 'windows-nt)

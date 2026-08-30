@@ -56,6 +56,10 @@
 (delete-selection-mode 1)
 (electric-pair-mode)
 
+;; M-x 等 minibuffer 历史去重：Emacs 30 默认关闭，重复命令堆满历史，
+;; 导致 vertico 排序时“高频命令”排在“最近命令”前面
+(setq history-delete-duplicates t)
+
 ;; savehist / saveplace
 (setq savehist-file (concat sea-cache-dir "savehist")
      savehist-save-minibuffer-history t
