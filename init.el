@@ -35,15 +35,15 @@
 (require 'init-vcs)
 (require 'init-fanyi)
 
-(require 'init-treemacs)
+;; (require 'init-treemacs)
 ;; (require 'init-treesitter)
 (require 'init-lsp-bridge)
 ;; (require 'init-lsp)
 (require 'init-org)
 ;; (require 'init-py)
-(require 'init-go)
-(require 'init-rust)
-(require 'init-web)
+;; (require 'init-go)
+;; (require 'init-rust)
+;; (require 'init-web)
 
 
 ;; (setq custom-file (concat user-emacs-directory "custom.el"))
