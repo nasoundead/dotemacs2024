@@ -51,3 +51,25 @@
 (dolist (dir (list sea-cache-dir sea-etc-dir))
   (unless (file-directory-p dir)
     (make-directory dir t)))
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(custom-enabled-themes '(doom-one))
+ '(org-agenda-files
+   '("c:/Users/nasou/org/roam/th6-20250907210631.org"
+     "c:/Users/nasou/org/todos.org"
+     "c:/Users/nasou/org/roam/cowos-20260809155335.org"
+     "c:/Users/nasou/org/roam/nvidia-20250913215605.org"
+     "c:/Users/nasou/org/roam/nvlink-20250923232932.org"
+     "c:/Users/nasou/org/roam/orgui-20260815084521.org"
+     "c:/Users/nasou/org/roam/package-20251012114759.org"
+     "c:/Users/nasou/org/roam/th5-20250824091853.org"
+     "c:/Users/nasou/org/roam/tomhak-20250824092416.org")))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )

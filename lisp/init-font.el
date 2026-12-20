@@ -45,8 +45,8 @@
 		    ;; (default . "FiraCode Nerd Font")
 		    ;; (default . "Iosevka NF")
 		    ;; (default . "Iosevka Comfy")
-		    ;; (default . "Maple Mono NF CN")
-		    (default . "Anthropic Mono CJK NF Full Lig Soft")
+		    (default . "Maple Mono NF CN")
+		    ;; (default . "Anthropic Mono CJK NF Full Lig Soft")
 		    ;; (default . "SarasaTermSCNerd")
 		    ;; (cjk . "Microsoft Yahei")
 		    ;; (symbol . "Symbola")
@@ -105,9 +105,9 @@
     ;; 默认回退会显示成方块。这里给这些码点单独指定 Maple Mono 兜底。
     ;; 不指定 registry，让 Emacs 按 family 直接匹配（指定 iso10646-1 在
     ;; Windows 下可能匹配不到字体，导致回退到中文字体后成方块）。
-    (dolist (codepoint '(#x25C9 #x25CB #x25CF #x25C7 #x25B8 #x25B9))
-      (set-fontset-font t codepoint
-			(font-spec :family (sea--get-font-family 'default))))
+    ;; (dolist (codepoint '(#x25C9 #x25CB #x25CF #x25C7 #x25B8 #x25B9))
+    ;;   (set-fontset-font t codepoint
+    ;;			(font-spec :family (sea--get-font-family 'default))))
 
     ;; 设置 Emoji 字体，添加多个备选方案
     (set-fontset-font t 'emoji
