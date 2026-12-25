@@ -74,11 +74,16 @@
 
   :config
   (setq org-plantuml-jar-path (expand-file-name "plantuml.jar" sea-etc-dir))
-  (defun sea/plantuml-install()
-    (let ((url "http://jaist.dl.sourceforge.net/project/plantuml/plantuml.jar"))
-      (unless (file-exists-p org-plantuml-jar-path)
-	(url-copy-file url org-plantuml-jar-path))))
-  (add-hook 'org-mode-hook #'(lambda () (eval-after-load 'ob-plantuml (sea/plantuml-install)))))
+  (defun sea/plantuml-install ()
+    "手动下载 plantuml.jar 到 `org-plantuml-jar-path'。
+注意：不要挂到 org-mode-hook 里；jar 缺失时打开任意 org 文件都会同步联网，
+网络不通时会直接卡死 Emacs（启动时的 dashboard agenda 也会触发）。"
+    (interactive)
+    (if (file-exists-p org-plantuml-jar-path)
+        (message "plantuml.jar 已存在：%s" org-plantuml-jar-path)
+      (url-copy-file "https://sourceforge.net/projects/plantuml/files/plantuml.jar/download"
+                     org-plantuml-jar-path)
+      (message "plantuml.jar 下载完成：%s" org-plantuml-jar-path))))
 
 (use-package org
   :bind (("C-c a" . org-agenda)
@@ -112,6 +117,19 @@
   (setq org-hide-leading-stars t)
   ;; 全局强制英文星期，杜绝中文编码问题
   (setq system-time-locale "C")
+  ;; capture 模板（C-c x）；目标文件不存在时首次 capture 会自动创建
+  (setq org-directory sea-org-directory)
+  (setq org-capture-templates
+        `(("i" "Idea" entry (file ,(expand-file-name "idea.org" sea-org-directory))
+           "*  %^{Title} %?\n%U\n%a\n")
+          ("t" "Todo" entry (file ,(expand-file-name "gtd.org" sea-org-directory))
+           "* TODO %?\n%U\n%a\n" :clock-in t :clock-resume t)
+          ("n" "Note" entry (file ,(expand-file-name "note.org" sea-org-directory))
+           "* %? :NOTE:\n%U\n%a\n" :clock-in t :clock-resume t)
+          ("j" "Journal" entry (file+olp+datetree ,(expand-file-name "journal.org" sea-org-directory))
+           "*  %^{Title} %?\n%U\n%a\n" :clock-in t :clock-resume t)
+          ("b" "Book" entry (file+olp+datetree ,(expand-file-name "book.org" sea-org-directory))
+           "* Topic: %^{Description}  %^g %? Added: %U")))
   ;; 把 org-roam 笔记目录纳入 agenda，让笔记里的 TODO 出现在日程中。
   ;; 注意：目录条目不递归，将来若在 roam/ 下建子目录放笔记，需把子目录也加进来
   (setq org-agenda-files
@@ -133,14 +151,17 @@
     "把剪贴板里Excel复制的TSV直接转换成Org表格插入"
     (interactive)
     (let ((clip (current-kill 0 t)))
-      (with-temp-buffer
-	(insert clip)
-	;; 调用内置转换函数
-	(org-table-create-or-convert-from-region (point-min) (point-max))
-	(buffer-substring (point-min) (point-max)))
-      )
-    (org-table-align)
-    (message "✅ Excel表格已经转为Org表格"))
+      (unless (stringp clip) (user-error "剪贴板里没有文本"))
+      (let* ((tsv (replace-regexp-in-string "\r" "" clip))
+	     (table (with-temp-buffer
+		      (org-mode)
+		      (insert tsv)
+		      ;; (16) = 以 TAB 作为字段分隔符
+		      (org-table-convert-region (point-min) (point-max) '(16))
+		      (buffer-substring-no-properties (point-min) (point-max)))))
+	(insert table)
+	(org-table-align)
+	(message "✅ Excel表格已经转为Org表格"))))
   ;; Markdown -> Org: 把剪贴板里的 Markdown（如 AI 回复）转成 Org 插入
   (defun sea/yank-markdown-as-org ()
     "Convert markdown from the clipboard to Org and insert at point."
@@ -163,16 +184,13 @@
     "C-c C-y" #'sea/yank-markdown-as-org)
   (add-hook 'org-mode-hook #'sea/org-force-utf-8)
   (add-hook 'before-save-hook #'sea/org-force-utf-8)
-  (add-hook 'org-mode-hook #'visual-line-mode)
   ;; ui enhance
   (defun enhance-ui-for-orgmode ()
     "enhance ui for orgmode."
-    (when sea-prettify-org-symbols-alist
-      (if prettify-symbols-alist
-	  (push sea-prettify-org-symbols-alist prettify-symbols-alist)
-	(setq prettify-symbols-alist sea-prettify-org-symbols-alist)))
-    (prettify-symbols-mode)
-    (toggle-truncate-lines))
+    (dolist (pair sea-prettify-org-symbols-alist)
+      (add-to-list 'prettify-symbols-alist pair))
+    (prettify-symbols-mode 1)
+    (visual-line-mode 1))
   (add-hook 'org-mode-hook #'enhance-ui-for-orgmode)
   ;; 强制设置正文与标题的缩进关系（每级标题的正文额外缩进）
   (setq org-indent-indentation-per-level 2)  ; 每级缩进 2 空格

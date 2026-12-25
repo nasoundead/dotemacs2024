@@ -12,6 +12,9 @@
       (eval-print-last-sexp)))
   (load bootstrap-file nil 'nomessage))
 
+;; 首次安装时浅克隆，减小从 GitHub 拉取仓库的体积/时间（只影响之后新 clone 的仓库）
+(setq straight-vc-git-default-clone-depth 1)
+
 ;; (straight-use-package
 ;;   '(blink-search :type git :host github :repo "manateelazycat/blink-search"))
 
