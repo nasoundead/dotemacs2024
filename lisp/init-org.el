@@ -182,7 +182,9 @@
       (insert result)))
   (define-key! org-mode-map
     "C-c C-y" #'sea/yank-markdown-as-org)
-  (add-hook 'org-mode-hook #'sea/org-force-utf-8)
+  ;; 只在保存前改编码；不要挂 org-mode-hook：
+  ;; set-buffer-file-coding-system 会把 buffer 标记为 modified，
+  ;; 导致打开任意 org 文件后退出/关闭时被提示保存。
   (add-hook 'before-save-hook #'sea/org-force-utf-8)
   ;; ui enhance
   (defun enhance-ui-for-orgmode ()
