@@ -221,15 +221,15 @@
   :straight (:host github :repo "danliustc/capture-llm")
   :config
   ;; OpenAI-compatible，例如 Ollama 或其他兼容端点
-  (let* ((host  (or (getenv "AI_HOST")  "api.deepseek.com"))
-	 (path  (or (getenv "AI_PATH")  "/chat/completions"))
-	 (model (intern (or (getenv "AI_MODEL") "deepseek-chat")))
-	 (key   (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
-    (setq capture-llm-provider
-	  (make-llm-openai-compatible
-	   :key key
-	   :url (concat host path)))
-    )
+  ;; (let* ((host  (or (getenv "AI_HOST")  "api.deepseek.com"))
+  ;;	 (path  (or (getenv "AI_PATH")  "/chat/completions"))
+  ;;	 (model (intern (or (getenv "AI_MODEL") "deepseek-chat")))
+  ;;	 (key   (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
+  ;;   (setq capture-llm-provider
+  ;;	  (make-llm-openai-compatible
+  ;;	   :key key
+  ;;	   :url (concat host path)))
+  ;;   )
   (setq capture-llm-categories
 	'(("inbox"
 	   :description "未分类任务，拿不准时放这里"
