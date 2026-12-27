@@ -73,17 +73,17 @@
 ;;   ;; --- LLM 配置 (通过环境变量适配不同机器/不同模型) ---
 ;;   ;; AI_HOST、AI_MODEL、AI_API_KEY 与 init-fanyi.el 共用同一组变量
 ;;   (let* ((host  (or (getenv "AI_HOST")  "https://api.deepseek.com"))
-;; 	 (model (or (getenv "AI_MODEL") "deepseek-chat"))
-;; 	 (key   (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
+;;	 (model (or (getenv "AI_MODEL") "deepseek-chat"))
+;;	 (key   (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
 ;;     (setq org-ai-service
-;; 	  (cond ((string-match-p "deepseek" host) 'deepseek)
-;; 		((string-match-p "openai" host)   'openai)
-;; 		(t                                'openai)))
+;;	  (cond ((string-match-p "deepseek" host) 'deepseek)
+;;		((string-match-p "openai" host)   'openai)
+;;		(t                                'openai)))
 ;;     (setq org-ai-default-chat-model model)
 ;;     (add-to-list 'org-ai-chat-models model)
 ;;     (setq org-ai-openai-api-token key))
 ;;   (setq org-ai-default-chat-system-prompt
-;; 	"你需要使用Org-mode原生格式输出内容：标题用*层级标记、无序列表用短横-、代码块用#+begin_src包裹，禁止Markdown的#标题、```代码围栏符号。")
+;;	"你需要使用Org-mode原生格式输出内容：标题用*层级标记、无序列表用短横-、代码块用#+begin_src包裹，禁止Markdown的#标题、```代码围栏符号。")
 ;;   ;; yasnippet 集成
 ;;   (org-ai-install-yasnippets))
 
@@ -216,6 +216,41 @@
   :init
   (setq llm-warn-on-nonfree nil))
 
+;; straight.el
+(use-package capture-llm
+  :straight (:host github :repo "danliustc/capture-llm")
+  :config
+  ;; OpenAI-compatible，例如 Ollama 或其他兼容端点
+  (let* ((host  (or (getenv "AI_HOST")  "api.deepseek.com"))
+	 (path  (or (getenv "AI_PATH")  "/chat/completions"))
+	 (model (intern (or (getenv "AI_MODEL") "deepseek-chat")))
+	 (key   (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
+    (setq capture-llm-provider
+	  (make-llm-openai-compatible
+	   :key key
+	   :url (concat host path)))
+    )
+  (setq capture-llm-categories
+	'(("inbox"
+	   :description "未分类任务，拿不准时放这里"
+	   :file "~/org/inbox.org"
+	   :heading "Inbox"
+	   :state "TODO"
+	   :tags nil)
+	  ("work"
+	   :description "工作任务、会议、项目推进、报告"
+	   :file "~/org/tasks.org"
+	   :heading "Work"
+	   :state "TODO"
+	   :tags ("work"))
+	  ("ideas"
+	   :description "想法、灵感、观察、非行动项"
+	   :file "~/org/notes.org"
+	   :heading "Ideas"
+	   :state nil
+	   :tags nil)))
+  )
+
 ;; (use-package ellama
 ;;   :straight t
 ;;   :after llm
@@ -225,12 +260,12 @@
 ;;   :config
 ;;   (require 'llm-deepseek)
 ;;   (let* ((host (or (getenv "AI_HOST") "https://api.deepseek.com"))
-;; 	 (model (or (getenv "AI_MODEL") "deepseek-chat"))
-;; 	 (key (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
+;;	 (model (or (getenv "AI_MODEL") "deepseek-chat"))
+;;	 (key (or (getenv "AI_API_KEY") (getenv "DEEPSEEK_API_KEY"))))
 ;;     (setq ellama-provider
-;; 	  (if (string-match-p "deepseek" host)
-;; 	      (make-llm-deepseek :key key :chat-model model)
-;; 	    (make-llm-openai-compatible :url host :key key :chat-model model))))
+;;	  (if (string-match-p "deepseek" host)
+;;	      (make-llm-deepseek :key key :chat-model model)
+;;	    (make-llm-openai-compatible :url host :key key :chat-model model))))
 ;;   (ellama-context-header-line-global-mode +1))
 
 (provide 'init-ai)
